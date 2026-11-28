@@ -141,7 +141,7 @@ class Model:
         model = cls(feature_names=payload.get("feature_names"), **params)
         model.fitted = payload.get("fitted", False)
         scaler = payload.get("scaler")
-        if scaler:
+        if scaler and isinstance(scaler, dict) and "mu" in scaler and "sigma" in scaler:
             model.scaler = StandardScaler()
             model.scaler.mu_ = scaler["mu"]
             model.scaler.sigma_ = scaler["sigma"]

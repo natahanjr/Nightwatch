@@ -196,7 +196,7 @@ def _read_classic_pcap(f, magic, header):
     _, _, _, _, _, linktype = struct.unpack(endian + "HHIIII", header[4:])
     while True:
         rec = f.read(16)
-        if not rec:
+        if len(rec) < 16:
             break
         ts_sec, ts_usec, incl_len, _ = struct.unpack(endian + "IIII", rec)
         data = f.read(incl_len)

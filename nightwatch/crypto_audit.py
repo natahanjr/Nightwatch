@@ -21,15 +21,22 @@ _OID_MAP = {
 
 
 def _read_tlv(data, i):
+    if i + 2 > len(data):
+        return None, i, len(data)
     tag = data[i]
     i += 1
     l = data[i]
     i += 1
     if l & 0x80:
         nbytes = l & 0x7F
+        if i + nbytes > len(data):
+            return tag, i, len(data)
         l = int.from_bytes(data[i:i + nbytes], "big")
         i += nbytes
-    return tag, i, i + l
+    end = i + l
+    if end > len(data):
+        end = len(data)
+    return tag, i, end
 
 
 def _children(value):

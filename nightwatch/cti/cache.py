@@ -20,6 +20,7 @@ import json
 import os
 import tempfile
 import time
+import http.client
 import urllib.error
 import urllib.request
 
@@ -205,7 +206,8 @@ class FeedCache:
                                    self._revalidate(name, headers),
                                    not_modified=True, headers=headers)
             return self._fallback(name, e, status=e.code)
-        except (urllib.error.URLError, OSError, ValueError) as e:
+        except (urllib.error.URLError, OSError, ValueError,
+                http.client.HTTPException) as e:
             return self._fallback(name, e)
 
         try:

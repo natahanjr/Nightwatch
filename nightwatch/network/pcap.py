@@ -242,11 +242,17 @@ def _read_pcapng(data):
             pos += blen
             continue
         if btype == 0x00000001:  # Interface Description Block
+            if len(body) < 2:
+                pos += blen
+                continue
             iface_id = len(linktypes)
             linktype = struct.unpack(cur_en + "H", body[0:2])[0]
             linktypes[iface_id] = linktype
             resolutions[iface_id] = _parse_tsresol(cur_en, body)
         elif btype in (0x00000006, 0x00000002):  # Enhanced / Packet Block
+            if len(body) < 20:
+                pos += blen
+                continue
             iface = struct.unpack(cur_en + "I", body[0:4])[0]
             ts_high = struct.unpack(cur_en + "I", body[4:8])[0]
             ts_low = struct.unpack(cur_en + "I", body[8:12])[0]
@@ -261,6 +267,9 @@ def _read_pcapng(data):
                                                         LINKTYPE_ETHERNET))
         elif btype == 0x00000003:  # Simple Packet Block
             # SPB body: Original Packet Length (4) then packet data (padded).
+            if len(body) < 4:
+                pos += blen
+                continue
             orig_len = struct.unpack(cur_en + "I", body[0:4])[0]
             pkt = body[4:4 + orig_len] if orig_len <= len(body) - 4 \
                 else body[4:]

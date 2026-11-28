@@ -155,6 +155,10 @@ def check_cert(host, port=443):
         # Untrusted / self-signed / expired-chain cert: still surface the real
         # certificate fields via a stdlib-only DER parse.
         return _check_cert_untrusted(host, port)
+    except (OSError, ssl.SSLError) as e:
+        # Network / TLS errors (DNS failure, refused connection, timeout, ...)
+        # are reported instead of escaping the function.
+        return {"host": host, "port": port, "verified": False, "error": str(e)}
 
     subject = {}
     for rdn in cert.get("subject", ()):

@@ -191,9 +191,9 @@ class FeedCache:
             request.add_header("If-Modified-Since", meta["last_modified"])
         for header, value in (feed.headers or {}).items():
             request.add_header(header, value)
-        body = feed.encode_body() if feed.method == "POST" else None
 
         try:
+            body = feed.encode_body() if feed.method == "POST" else None
             with urllib.request.urlopen(request, data=body,
                                         timeout=self.timeout) as resp:
                 raw = resp.read()
@@ -206,7 +206,7 @@ class FeedCache:
                                    self._revalidate(name, headers),
                                    not_modified=True, headers=headers)
             return self._fallback(name, e, status=e.code)
-        except (urllib.error.URLError, OSError, ValueError,
+        except (urllib.error.URLError, OSError, ValueError, TypeError,
                 http.client.HTTPException) as e:
             return self._fallback(name, e)
 

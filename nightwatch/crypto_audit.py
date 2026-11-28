@@ -79,6 +79,9 @@ def _name_to_dict(name_der):
 
 def _parse_cert_der(der):
     top = _children(der)
+    if not top:
+        return {"subject": {}, "issuer": {}, "serialNumber": "",
+                "notBefore": None, "notAfter": None}
     tbs = _children(top[0][1])
     serial = None
     issuer = None
